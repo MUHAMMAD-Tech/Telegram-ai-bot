@@ -193,7 +193,7 @@ export const mastra = new Mastra({
           const run = await telegramBotWorkflow.createRunAsync();
           logger?.info("📝 [TelegramTrigger] Workflow run yaratildi:", { runId: run?.runId });
           
-          return await inngest.send({
+          await inngest.send({
             name: `workflow.${telegramBotWorkflow.id}`,
             data: {
               runId: run?.runId,
