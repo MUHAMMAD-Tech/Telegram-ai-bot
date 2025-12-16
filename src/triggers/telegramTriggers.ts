@@ -49,6 +49,8 @@ export type TriggerInfoTelegramOnNewMessage = {
   params: {
     userName: string;
     message: string;
+    chatId: number;
+    messageId: number;
   };
   payload: any;
 };
@@ -74,11 +76,19 @@ export function registerTelegramTrigger({
 
           logger?.info("📝 [Telegram] payload", payload);
 
+          const message = payload.message || payload.edited_message;
+          if (!message) {
+            logger?.warn("⚠️ [Telegram] No message in payload");
+            return c.text("OK", 200);
+          }
+
           await handler(mastra, {
             type: triggerType,
             params: {
-              userName: payload.message.from.username,
-              message: payload.message.text,
+              userName: message.from?.username || message.from?.first_name || "Foydalanuvchi",
+              message: message.text || "",
+              chatId: message.chat?.id,
+              messageId: message.message_id,
             },
             payload,
           } as TriggerInfoTelegramOnNewMessage);
